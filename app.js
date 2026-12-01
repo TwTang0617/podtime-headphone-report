@@ -95,7 +95,15 @@ function parseRecordChunk(text,out){
 }
 function attrs(s){const o={};s.replace(/([\w:]+)="([^"]*)"/g,(_,k,v)=>(o[k]=decodeXml(v)));return o}
 function decodeXml(s){return s.replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}
-function parseAppleDate(s){if(!s)return null;const d=new Date(s.replace(/ ([+-]\d{2})(\d{2})$/, ' $1:$2'));return isNaN(d)?null:d}
+function parseAppleDate(s){
+  if(!s)return null;
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?\s*([+-])(\d{2}):?(\d{2})$/);
+  if(!m)return null;
+  const millis=Number((m[7]||'0').padEnd(3,'0'));
+  const offset=(Number(m[9])*60+Number(m[10]))*(m[8]==='+'?1:-1);
+  const time=Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]),Number(m[6]),millis)-offset*60000;
+  const d=new Date(time);return isNaN(d)?null:d;
+}
 function deviceName(a){ const d=a.device||''; const hit=d.match(/name:([^,>]+)/i)||d.match(/model:([^,>]+)/i); let n=(hit?.[1]||a.sourceName||'未知耳机').trim(); return n.replace(/^['"]|['"]$/g,''); }
 
 function showDemo(){
