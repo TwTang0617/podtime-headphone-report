@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="在浏览器本地解析 Apple 健康导出，查看耳机累计聆听时长、音量和使用习惯。">
+  <title>PodTime · 你的耳机，听了多久？</title>
+  <link rel="stylesheet" href="./styles.css?v=20261202-3">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#"><span class="brand-mark">P</span>PodTime</a>
+    <div class="privacy-pill"><i></i> 数据仅在本机处理</div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="eyebrow">Apple 健康 · 耳机聆听报告</div>
+      <h1>每一次聆听，<br><em>都有迹可循。</em></h1>
+      <p class="lede">从 iPhone 健康数据中，重新认识你的耳机时光。<br>无需登录，不必上传。</p>
+
+      <div class="upload-card" id="dropzone">
+        <input id="fileInput" type="file" accept=".zip,.xml,application/zip,text/xml">
+        <div class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 007.5 20h9a2.5 2.5 0 002.5-2.5v-3"/></svg>
+        </div>
+        <div>
+          <strong>选择健康导出文件</strong>
+          <span>export.zip 或 export.xml · 也可以拖到这里</span>
+        </div>
+        <button class="primary" id="pickButton">选择文件</button>
+      </div>
+      <div class="hero-actions">
+        <button class="text-button" id="demoButton">查看演示报告</button>
+        <button class="text-button" id="guideButton">了解如何导出</button>
+      </div>
+
+      <div class="error-box hidden" id="errorBox" role="alert">
+        <strong>这个文件暂时没能读出来</strong>
+        <p id="errorText"></p>
+      </div>
+
+      <div class="trust-row">
+        <div><b>1</b><span><strong>打开「健康」</strong>进入右上角头像</span></div>
+        <div><b>2</b><span><strong>导出所有数据</strong>等待系统生成文件</span></div>
+        <div><b>3</b><span><strong>回到这里选择</strong>本机完成全部解析</span></div>
+      </div>
+    </section>
+
+    <section class="loading hidden" id="loading" aria-live="polite">
+      <div class="spinner"></div>
+      <h2 id="loadingTitle">正在读取你的听觉时光</h2>
+      <p id="loadingText">准备解析文件…</p>
+      <div class="progress"><span id="progressBar"></span></div>
+    </section>
+
+    <section class="report hidden" id="report">
+      <div class="report-head">
+        <div>
+          <span class="kicker">YOUR PODTIME REPORT</span>
+          <h2>耳机时光报告</h2>
+          <p id="dateRange">—</p>
+        </div>
+        <button class="secondary" id="resetButton">分析另一份文件</button>
+      </div>
+
+      <div class="device-tabs" id="deviceTabs"></div>
+
+      <div class="summary-grid">
+        <article class="total-card accent-card">
+          <span>累计聆听</span>
+          <div><strong id="totalHours">0</strong><small>小时</small></div>
+          <p id="totalHuman">—</p>
+          <div class="earbuds-art" aria-hidden="true"><i></i><i></i></div>
+        </article>
+        <article class="metric-card">
+          <span>记录次数</span>
+          <strong id="sessionCount">0</strong>
+          <p>次有效聆听记录</p>
+        </article>
+        <article class="metric-card">
+          <span>平均音量</span>
+          <strong><b id="avgDb">—</b><small>dB</small></strong>
+          <p id="volumeHint">—</p>
+        </article>
+        <article class="metric-card">
+          <span>最长一天</span>
+          <strong id="bestDay">—</strong>
+          <p id="bestDayDate">—</p>
+        </article>
+      </div>
+
+      <div class="charts-grid">
+        <article class="chart-card wide">
+          <div class="card-title"><div><span>近 30 天</span><h3>聆听趋势</h3></div><b id="activeDays">0 天活跃</b></div>
+          <div class="bars" id="trendChart"></div>
+        </article>
+        <article class="chart-card">
+          <div class="card-title"><div><span>24 小时</span><h3>你在什么时候听</h3></div></div>
+          <div class="daypart" id="daypartChart"></div>
+        </article>
+        <article class="chart-card persona-card">
+          <span>你的聆听人格</span>
+          <div class="persona-icon" id="personaIcon">◐</div>
+          <h3 id="personaName">深夜漫游者</h3>
+          <p id="personaText">—</p>
+        </article>
+      </div>
+
+      <div class="note"><b>数据说明</b> 统计来自 Apple 健康中的“耳机音频级别”记录，代表系统记录到的音频暴露时段，不等于耳机全部佩戴时间。旧设备、非兼容耳机或关闭相关权限时，记录可能不完整。</div>
+    </section>
+  </main>
+
+  <dialog id="guideDialog">
+    <button class="dialog-close" id="closeGuide" aria-label="关闭">×</button>
+    <span class="kicker">IPHONE 导出指南</span>
+    <h2>三步拿到健康数据</h2>
+    <ol>
+      <li><b>打开「健康」App</b><span>点右上角头像进入个人资料。</span></li>
+      <li><b>点「导出所有健康数据」</b><span>数据较多时需要等待几分钟。</span></li>
+      <li><b>存到「文件」后回到这里</b><span>选择生成的 export.zip，无需解压。</span></li>
+    </ol>
+    <p>建议选择“存储到我的 iPhone”，避免 iCloud 文件尚未完整下载。</p>
+  </dialog>
+
+  <footer>PodTime 是独立演示项目，与 Apple Inc. 无关联。AirPods 是 Apple Inc. 的商标。</footer>
+  <script src="./app.js?v=20261202-3"></script>
+</body>
+</html>
+
