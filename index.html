@@ -2,10 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070708">
   <meta name="description" content="在浏览器本地解析 Apple 健康导出，查看耳机累计聆听时长、音量和使用习惯。">
   <title>PodTime · 你的耳机，听了多久？</title>
-  <link rel="stylesheet" href="./styles.css?v=20261202-5">
+  <link rel="stylesheet" href="./styles.css?v=20261205-1">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -48,10 +49,10 @@
         <p id="errorText"></p>
       </div>
 
-      <div class="trust-row">
-        <div><b>01</b><span><strong>端侧解析</strong>文件不会离开你的设备</span></div>
-        <div><b>02</b><span><strong>无需登录</strong>打开即用，不收集身份</span></div>
-        <div><b>03</b><span><strong>一眼读懂</strong>把复杂数据变成清晰报告</span></div>
+      <div class="trust-row" aria-label="隐私与功能说明">
+        <div><b aria-hidden="true"></b><span><strong>仅在本机解析</strong>文件不会离开你的设备</span></div>
+        <div><b aria-hidden="true"></b><span><strong>无需账户</strong>打开即用，不收集身份</span></div>
+        <div><b aria-hidden="true"></b><span><strong>清晰呈现</strong>把复杂数据变成易读报告</span></div>
       </div>
     </section>
 
@@ -72,7 +73,7 @@
         <button class="secondary" id="resetButton">分析另一份文件</button>
       </div>
 
-      <div class="device-tabs" id="deviceTabs"></div>
+      <div class="device-tabs" id="deviceTabs" role="tablist" aria-label="选择耳机"></div>
 
       <div class="summary-grid">
         <article class="total-card accent-card">
@@ -140,7 +141,7 @@
   </dialog>
 
   <footer>PodTime 是独立演示项目，与 Apple Inc. 无关联。AirPods 是 Apple Inc. 的商标。</footer>
-  <script src="./app.js?v=20261202-4"></script>
+  <script src="./app.js?v=20261205-1"></script>
 </body>
 </html>
 
