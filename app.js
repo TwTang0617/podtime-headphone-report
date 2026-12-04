@@ -4,6 +4,7 @@ const els = {
   drop: $('#dropzone'), progress: $('#progressBar'), loadingText: $('#loadingText'), tabs: $('#deviceTabs')
 };
 let allRecords = [], currentDevice = '全部耳机';
+const productAssets=['./assets/earbuds-pro.png','./assets/earbuds-openfit.png','./assets/headphones-max.png'];
 
 $('#pickButton').addEventListener('click', () => els.file.click());
 els.file.addEventListener('change', () => els.file.files[0] && handleFile(els.file.files[0]));
@@ -16,7 +17,7 @@ $('#resetButton').addEventListener('click', () => reset());
 $('#demoButton').addEventListener('click', () => showDemo());
 
 function setStage(text, pct){ els.loadingText.textContent = text; els.progress.style.width = `${pct}%`; }
-function showLoading(){ els.hero.classList.add('hidden'); els.report.classList.add('hidden'); els.loading.classList.remove('hidden'); scrollTo({top:0}); }
+function showLoading(){ productAssets.forEach(src=>{const image=new Image();image.src=src}); els.hero.classList.add('hidden'); els.report.classList.add('hidden'); els.loading.classList.remove('hidden'); scrollTo({top:0}); }
 function reset(){ allRecords=[]; els.file.value=''; els.loading.classList.add('hidden'); els.report.classList.add('hidden'); els.hero.classList.remove('hidden'); scrollTo({top:0,behavior:'smooth'}); }
 function showError(message){ const box=$('#errorBox'); $('#errorText').textContent=message; box.classList.remove('hidden'); box.setAttribute('tabindex','-1'); box.focus(); }
 
@@ -151,3 +152,4 @@ function renderTrend(daily){const now=new Date(),vals=[];for(let i=29;i>=0;i--){
 function renderDayparts(rs){const parts=[{n:'清晨',r:[5,10],v:0},{n:'白天',r:[10,17],v:0},{n:'夜晚',r:[17,23],v:0},{n:'深夜',r:[23,29],v:0}];rs.forEach(r=>{let h=r.start.getHours();if(h<5)h+=24;const p=parts.find(x=>h>=x.r[0]&&h<x.r[1]);if(p)p.v+=r.duration});const max=Math.max(...parts.map(x=>x.v),1),winner=Math.max(...parts.map(x=>x.v));$('#daypartChart').innerHTML=parts.map(x=>`<div class="part ${x.v===winner?'hot':''}"><small>${Math.round(x.v/3600)}h</small><i style="height:${20+x.v/max*115}px"></i><b>${x.n}</b></div>`).join('')}
 function renderPersona(rs,total){const night=rs.filter(r=>r.start.getHours()>=22||r.start.getHours()<5).reduce((s,r)=>s+r.duration,0),morning=rs.filter(r=>r.start.getHours()>=5&&r.start.getHours()<10).reduce((s,r)=>s+r.duration,0);let p=night/total>.35?['◐','深夜漫游者','城市睡去以后，耳机是你的私人放映厅。']:morning/total>.3?['◒','晨光启动者','你习惯用声音开启一天，把清晨调到自己的节拍。']:total/3600>800?['∞','重度声场居民','耳机不是配件，是你日常生活的一部分。']:['◉','节奏收藏家','通勤、专注与放松，你把每段时间都配上了声音。'];$('#personaIcon').textContent=p[0];$('#personaName').textContent=p[1];$('#personaText').textContent=p[2]}
 function key(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function fmt(d){return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`}function humanDuration(s){if(!s)return'0 分钟';const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?`${h}小时${m?m+'分':''}`:`${m}分钟`}function escapeHtml(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+
