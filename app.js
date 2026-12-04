@@ -18,7 +18,7 @@ $('#demoButton').addEventListener('click', () => showDemo());
 function setStage(text, pct){ els.loadingText.textContent = text; els.progress.style.width = `${pct}%`; }
 function showLoading(){ els.hero.classList.add('hidden'); els.report.classList.add('hidden'); els.loading.classList.remove('hidden'); scrollTo({top:0}); }
 function reset(){ allRecords=[]; els.file.value=''; els.loading.classList.add('hidden'); els.report.classList.add('hidden'); els.hero.classList.remove('hidden'); scrollTo({top:0,behavior:'smooth'}); }
-function showError(message){ $('#errorText').textContent=message; $('#errorBox').classList.remove('hidden'); }
+function showError(message){ const box=$('#errorBox'); $('#errorText').textContent=message; box.classList.remove('hidden'); box.setAttribute('tabindex','-1'); box.focus(); }
 
 async function handleFile(file){
   if(!/\.(zip|xml)$/i.test(file.name)) return alert('请选择 Apple 健康导出的 export.zip 或 export.xml');
@@ -115,8 +115,9 @@ function showDemo(){
 
 function render(records){
   els.loading.classList.add('hidden'); els.report.classList.remove('hidden'); currentDevice='全部耳机';
-  const devices=['全部耳机',...new Set(records.map(r=>r.device))]; els.tabs.innerHTML=devices.map((d,i)=>`<button class="${i?'':'active'}" data-device="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join('');
-  els.tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{els.tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentDevice=b.dataset.device;renderStats(currentDevice==='全部耳机'?allRecords:allRecords.filter(r=>r.device===currentDevice));}));
+  const devices=['全部耳机',...new Set(records.map(r=>r.device))]; els.tabs.innerHTML=devices.map((d,i)=>`<button class="${i?'':'active'}" role="tab" aria-selected="${i?'false':'true'}" tabindex="${i?'-1':'0'}" data-device="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join('');
+  const activateTab=b=>{els.tabs.querySelectorAll('button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-selected','false');x.tabIndex=-1});b.classList.add('active');b.setAttribute('aria-selected','true');b.tabIndex=0;currentDevice=b.dataset.device;renderStats(currentDevice==='全部耳机'?allRecords:allRecords.filter(r=>r.device===currentDevice));};
+  const tabButtons=[...els.tabs.querySelectorAll('button')];tabButtons.forEach((b,i)=>{b.addEventListener('click',()=>activateTab(b));b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?tabButtons.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabButtons.length)%tabButtons.length;tabButtons[next].focus();activateTab(tabButtons[next]);})});
   renderStats(records); scrollTo({top:0,behavior:'smooth'});
 }
 function renderStats(rs){
