@@ -40,3 +40,10 @@ dialog{background:rgba(28,28,30,.9)}dialog li span,dialog>p{color:#c7c7cc;font-s
 @media(prefers-contrast:more){:root{--muted:#e5e5ea;--faint:#c7c7cc;--line:rgba(255,255,255,.35);--line-soft:rgba(255,255,255,.24)}.nav,.upload-card,.summary-grid article,.chart-card,.device-tabs button{border-color:rgba(255,255,255,.42)}.text-button,.trust-row span,.total-copy p,.metric-card p,.persona-card p,.note{color:#f2f2f7}.bar,.part i{background:#636366}}
 @media(prefers-reduced-motion:reduce){.upload-card,.primary,.secondary,.device-tabs button,.bar{transition:none!important}}
 
+/* Device-aware photorealistic product artwork. */
+.product-stage{display:grid;place-items:center;min-height:270px;margin-top:10px;isolation:isolate}
+.product-image{position:relative;z-index:2;display:block;width:min(100%,330px);height:280px;object-fit:contain;filter:drop-shadow(0 26px 28px rgba(0,0,0,.38));transform:translateY(8px)}
+.product-image[data-kind="max"]{width:min(100%,300px);height:292px;transform:translateY(2px)}
+.product-image[data-kind="openfit"]{width:min(100%,320px)}
+.stage-glow{z-index:1;width:72%;height:30px;left:14%;bottom:16px;opacity:.28}
+@media(max-width:600px){.product-stage{min-height:286px}.product-image{width:min(100%,310px);height:292px}.product-image[data-kind="max"]{width:min(100%,285px);height:300px}}

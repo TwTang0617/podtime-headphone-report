@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070708">
   <meta name="description" content="在浏览器本地解析 Apple 健康导出，查看耳机累计聆听时长、音量和使用习惯。">
   <title>PodTime · 你的耳机，听了多久？</title>
-  <link rel="stylesheet" href="./styles.css?v=20261205-1">
+  <link rel="stylesheet" href="./styles.css?v=20261205-2">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -82,11 +82,8 @@
             <div><strong id="totalHours">0</strong><small>小时</small></div>
             <p id="totalHuman">—</p>
           </div>
-          <div class="product-stage" aria-hidden="true">
-            <div class="case-lid"></div>
-            <div class="case-body"><i></i></div>
-            <div class="stage-pod stage-left"><i></i></div>
-            <div class="stage-pod stage-right"><i></i></div>
+          <div class="product-stage">
+            <img class="product-image" id="productImage" src="./assets/earbuds-pro.png" alt="" decoding="async">
             <span class="stage-glow"></span>
           </div>
         </article>
@@ -141,7 +138,6 @@
   </dialog>
 
   <footer>PodTime 是独立演示项目，与 Apple Inc. 无关联。AirPods 是 Apple Inc. 的商标。</footer>
-  <script src="./app.js?v=20261205-1"></script>
+  <script src="./app.js?v=20261205-2"></script>
 </body>
 </html>
-

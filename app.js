@@ -122,6 +122,7 @@ function render(records){
 }
 function renderStats(rs){
   const total=rs.reduce((s,r)=>s+r.duration,0),hours=total/3600,avg=rs.reduce((s,r)=>s+r.db*r.duration,0)/(total||1),dates=rs.map(r=>r.start).sort((a,b)=>a-b);
+  renderProduct(rs);
   $('#totalHours').textContent=hours>=1000?Math.round(hours).toLocaleString():hours.toFixed(hours<10?1:0); $('#totalHuman').textContent=`约等于连续播放 ${Math.floor(hours/24).toLocaleString()} 天`;
   $('#sessionCount').textContent=rs.length.toLocaleString(); $('#avgDb').textContent=avg?avg.toFixed(0):'—'; $('#volumeHint').textContent=avg<70?'整体音量较温和':avg<80?'音量处于常见范围':'音量偏高，请注意休息';
   $('#dateRange').textContent=dates.length?`${fmt(dates[0])} — ${fmt(dates.at(-1))} · ${currentDevice}`:'—';
@@ -129,8 +130,24 @@ function renderStats(rs){
   $('#bestDay').textContent=best?humanDuration(best[1]):'—';$('#bestDayDate').textContent=best?best[0]:'暂无数据';
   renderTrend(daily);renderDayparts(rs);renderPersona(rs,total);
 }
+function renderProduct(rs){
+  let name=currentDevice;
+  if(name==='全部耳机'){
+    const totals={};rs.forEach(r=>totals[r.device]=(totals[r.device]||0)+r.duration);
+    name=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0]?.[0]||'AirPods';
+  }
+  const value=name.toLowerCase();
+  const product=/max|头戴|over.?ear/.test(value)
+    ?{src:'./assets/headphones-max.png',kind:'max',label:'头戴式耳机'}
+    :/pro|入耳|in.?ear|buds/.test(value)
+      ?{src:'./assets/earbuds-pro.png',kind:'pro',label:'入耳式真无线耳机'}
+      :{src:'./assets/earbuds-openfit.png',kind:'openfit',label:'开放式真无线耳机'};
+  const image=$('#productImage');
+  if(image.getAttribute('src')!==product.src) image.src=product.src;
+  image.dataset.kind=product.kind;
+  image.alt=`${name} · ${product.label}`;
+}
 function renderTrend(daily){const now=new Date(),vals=[];for(let i=29;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);vals.push({d,key:key(d),v:daily[key(d)]||0})}const max=Math.max(...vals.map(x=>x.v),1);$('#trendChart').innerHTML=vals.map(x=>`<div class="bar ${x.v/max>.55?'hot':''}" style="height:${Math.max(3,x.v/max*100)}%"><span>${x.d.getMonth()+1}/${x.d.getDate()} · ${humanDuration(x.v)}</span></div>`).join('');$('#activeDays').textContent=`${vals.filter(x=>x.v).length} 天活跃`}
 function renderDayparts(rs){const parts=[{n:'清晨',r:[5,10],v:0},{n:'白天',r:[10,17],v:0},{n:'夜晚',r:[17,23],v:0},{n:'深夜',r:[23,29],v:0}];rs.forEach(r=>{let h=r.start.getHours();if(h<5)h+=24;const p=parts.find(x=>h>=x.r[0]&&h<x.r[1]);if(p)p.v+=r.duration});const max=Math.max(...parts.map(x=>x.v),1),winner=Math.max(...parts.map(x=>x.v));$('#daypartChart').innerHTML=parts.map(x=>`<div class="part ${x.v===winner?'hot':''}"><small>${Math.round(x.v/3600)}h</small><i style="height:${20+x.v/max*115}px"></i><b>${x.n}</b></div>`).join('')}
 function renderPersona(rs,total){const night=rs.filter(r=>r.start.getHours()>=22||r.start.getHours()<5).reduce((s,r)=>s+r.duration,0),morning=rs.filter(r=>r.start.getHours()>=5&&r.start.getHours()<10).reduce((s,r)=>s+r.duration,0);let p=night/total>.35?['◐','深夜漫游者','城市睡去以后，耳机是你的私人放映厅。']:morning/total>.3?['◒','晨光启动者','你习惯用声音开启一天，把清晨调到自己的节拍。']:total/3600>800?['∞','重度声场居民','耳机不是配件，是你日常生活的一部分。']:['◉','节奏收藏家','通勤、专注与放松，你把每段时间都配上了声音。'];$('#personaIcon').textContent=p[0];$('#personaName').textContent=p[1];$('#personaText').textContent=p[2]}
 function key(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function fmt(d){return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`}function humanDuration(s){if(!s)return'0 分钟';const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?`${h}小时${m?m+'分':''}`:`${m}分钟`}function escapeHtml(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-
